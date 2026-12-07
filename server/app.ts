@@ -98,6 +98,9 @@ export async function createWinConServer(opts: WinConServerOptions): Promise<{
   let latestSnapshot: AppStateSnapshot | null = null
 
   const wss = new WebSocketServer({ server, path: '/ws' })
+  wss.on('error', () => {
+    // Server listen/socket errors are handled on `server`
+  })
 
   wss.on('connection', (ws, req) => {
     if (!allowLanControl && !isLoopbackIp(req.socket.remoteAddress)) {
@@ -469,13 +472,19 @@ export async function createWinConServer(opts: WinConServerOptions): Promise<{
   }
 
   const host = opts.host ?? '0.0.0.0'
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(requestedPort, host, () => {
-      server.off('error', reject)
-      resolve()
+  try {
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(requestedPort, host, () => {
+        server.off('error', reject)
+        resolve()
+      })
     })
-  })
+  } catch (err) {
+    wss.close()
+    await orchestrator.destroy().catch(() => {})
+    throw err
+  }
 
   const addr = server.address()
   const actualPort = typeof addr === 'object' && addr ? addr.port : requestedPort

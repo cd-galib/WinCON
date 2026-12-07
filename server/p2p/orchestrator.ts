@@ -158,6 +158,7 @@ export class TransferOrchestrator {
 
   private toast: ToastNotice | null = null
   private toastSeq = 0
+  private initialized = false
   private destroyed = false
 
   constructor(opts: {
@@ -208,6 +209,7 @@ export class TransferOrchestrator {
   }
 
   async init(): Promise<void> {
+    this.initialized = true
     this.lanDiscovery.start()
     await this.syncRendezvousSwarm()
     this.emit()
@@ -1362,6 +1364,8 @@ export class TransferOrchestrator {
       await this.rendezvousSwarm.destroy().catch(() => {})
       this.rendezvousSwarm = null
     }
-    await this.storage.cleanStaging()
+    if (this.initialized) {
+      await this.storage.cleanStaging()
+    }
   }
 }
