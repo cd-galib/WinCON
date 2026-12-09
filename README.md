@@ -24,7 +24,7 @@ No accounts, no cloud storage, no 1 GB relay limits, no speed caps, and zero tel
 Requires **Node.js 23.6+** (tested on Node 26).
 
 ```bash
-git clone https://github.com/<your-username>/WinCON.git
+git clone https://github.com/cd-galib/WinCON.git
 cd WinCON
 npm install
 npm run build
